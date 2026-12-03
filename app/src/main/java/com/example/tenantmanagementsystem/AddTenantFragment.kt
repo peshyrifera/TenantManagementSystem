@@ -10,7 +10,7 @@ import android.widget.EditText
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-
+import java.math.BigDecimal
 
 class AddTenantFragment : Fragment() {
 
@@ -27,7 +27,6 @@ class AddTenantFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         Log.d(tag, "AddTenantFragment: onCreateView")
-
         return inflater.inflate(
             R.layout.fragment_add_tenant,
             container,
@@ -39,43 +38,46 @@ class AddTenantFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         Log.d(tag, "AddTenantFragment: onViewCreated")
 
-        val nameEditText =
-            view.findViewById<EditText>(R.id.tenantNameEditText)
-
-        val phoneEditText =
-            view.findViewById<EditText>(R.id.phoneEditText)
-
-        val rentEditText =
-            view.findViewById<EditText>(R.id.rentEditText)
-
-        val saveButton =
-            view.findViewById<Button>(R.id.saveButton)
+        val nameEditText = view.findViewById<EditText>(R.id.tenantNameEditText)
+        val phoneEditText = view.findViewById<EditText>(R.id.phoneEditText)
+        val rentEditText = view.findViewById<EditText>(R.id.rentEditText)
+        val saveButton = view.findViewById<Button>(R.id.saveButton)
 
         saveButton.setOnClickListener {
             val name = nameEditText.text.toString().trim()
             val phone = phoneEditText.text.toString().trim()
             val rent = rentEditText.text.toString().trim()
 
-            if (name.isEmpty() || phone.isEmpty() || rent.isEmpty()) {
-                Toast.makeText(
-                    requireContext(),
-                    "Please fill in all fields",
-                    Toast.LENGTH_SHORT
-                ).show()
+            if (name.isEmpty()) {
+                nameEditText.error = "Enter the tenant's name"
+                nameEditText.requestFocus()
                 return@setOnClickListener
             }
+            nameEditText.error = null
 
-            val digitsOnly = phone.filter { it.isDigit() }
-
-            if (digitsOnly.length < 10) {
-                phoneEditText.error = "Enter a valid phone number"
+            if (phone.isEmpty()) {
+                phoneEditText.error = "Enter a phone number"
                 phoneEditText.requestFocus()
                 return@setOnClickListener
             }
 
+            val digitsOnly = phone.filter { it.isDigit() }
+            if (digitsOnly.length !in 10..13) {
+                phoneEditText.error = "Enter a valid phone number (10–13 digits)"
+                phoneEditText.requestFocus()
+                return@setOnClickListener
+            }
             phoneEditText.error = null
 
-            val tenant = Tenant(name, phone, rent)
+            val rentAmount = rent.toBigDecimalOrNull()
+            if (rentAmount == null || rentAmount <= BigDecimal.ZERO) {
+                rentEditText.error = "Enter a valid rent amount greater than zero"
+                rentEditText.requestFocus()
+                return@setOnClickListener
+            }
+            rentEditText.error = null
+
+            val tenant = Tenant(name, phone, rentAmount.stripTrailingZeros().toPlainString())
             TenantRepository.addTenant(requireContext(), tenant)
 
             Toast.makeText(
@@ -84,10 +86,8 @@ class AddTenantFragment : Fragment() {
                 Toast.LENGTH_SHORT
             ).show()
 
-            val action =
-                AddTenantFragmentDirections
-                    .actionAddTenantFragmentToViewTenantsFragment(tenant)
-
+            val action = AddTenantFragmentDirections
+                .actionAddTenantFragmentToViewTenantsFragment(tenant)
             findNavController().navigate(action)
         }
     }

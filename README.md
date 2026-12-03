@@ -10,7 +10,7 @@ The app provides a simple dashboard and a tenant-record workflow. A user can ent
 
 - Login and registration screens for navigating into the app.
 - Dashboard with options to add a tenant or view saved tenants.
-- Tenant form with required-field checks and basic phone-number validation.
+- Tenant form validation: required tenant name, phone number containing 10–13 digits, and a rent amount greater than zero.
 - Local tenant storage using Android SharedPreferences with JSON serialization.
 - Tenant list view showing the tenant's name, phone number and monthly rent.
 - A call action that opens the device dialler for the first displayed tenant.
@@ -71,7 +71,7 @@ app/
 1. Open the app and move through the login or registration screens.
 2. From the dashboard, choose **Add Tenant**.
 3. Enter the tenant's name, phone number and monthly rent.
-4. Save the record. The app stores tenant details locally on the device.
+4. Save the record. The app validates the fields and stores tenant details locally on the device.
 5. Choose **View Tenants** to see the saved records.
 
 ## Storage and authentication notes
@@ -86,6 +86,7 @@ The login and registration screens currently provide a basic navigation flow. Th
 - There is no backend API or cloud database.
 - The login and registration flow is a UI demonstration, not secure authentication.
 - The current call action opens the dialler for the first tenant in the displayed list.
+- The project has not yet been verified with an automated test suite after the latest code changes.
 
 ## Possible future improvements
 
